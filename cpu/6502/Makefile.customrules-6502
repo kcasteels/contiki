@@ -1,4 +1,5 @@
 CUSTOM_RULE_C_TO_OBJECTDIR_O = 1
+CUSTOM_RULE_S_TO_OBJECTDIR_O = 1
 $(OBJECTDIR)/%.o: %.c | $(OBJECTDIR)
 	$(TRACE_CC)
 	$(Q)$(CC) -c -o $@ $(CFLAGS) --create-dep $(@:.o=.d) $<
@@ -13,7 +14,9 @@ CUSTOM_RULE_LINK = 1
 	$(TRACE_LD)
 	$(Q)$(LD) -o $@ $(LDFLAGS) -u _main $^ $(TARGET).lib
 
-%.o: %.S
+# Must use $(OBJECTDIR)/%.o, not %.o: %.S — the latter matches obj_*/foo.o and
+# makes GNU Make look for obj_*/foo.S instead of vpath-resolved foo.S.
+$(OBJECTDIR)/%.o: %.S | $(OBJECTDIR)
 	$(TRACE_AS)
 	$(Q)$(AS) $(ASFLAGS) -o $@ $<
 

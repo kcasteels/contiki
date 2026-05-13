@@ -99,10 +99,14 @@ void logscr(const void *msg, unsigned len);
 
 #if WITH_LOGGING
 #define LOG_CONF_ENABLED 1
+#ifndef UIP_CONF_LOGGING
 #define UIP_CONF_LOGGING 1
+#endif /* !UIP_CONF_LOGGING */
 #else /* WITH_LOGGING */
 #define LOG_CONF_ENABLED 0
+#ifndef UIP_CONF_LOGGING
 #define UIP_CONF_LOGGING 0
+#endif /* !UIP_CONF_LOGGING */
 #endif /* WITH_LOGGING */
 
 #if WITH_BOOST
