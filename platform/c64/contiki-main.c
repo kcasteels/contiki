@@ -37,9 +37,18 @@
 #include "contiki-net.h"
 #include "ctk/ctk.h"
 #include "sys/log.h"
-#include "lib/config.h"
 #include "dev/slip.h"
 #include "net/ethernet-drv.h"
+
+#ifdef MAGNETAR_STATIC_NETCFG
+#include "magnetar-netcfg.h"
+#else /* MAGNETAR_STATIC_NETCFG */
+#include "lib/config.h"
+#endif /* MAGNETAR_STATIC_NETCFG */
+
+#ifdef MAGNETAR_BBS
+void magnetar_bbs_after_autostart(void);
+#endif /* MAGNETAR_BBS */
 
 #if WITH_SLIP
 #define DRIVER_PROCESS &slip_process,
@@ -95,13 +104,21 @@ main(void)
   _heapadd((void *)0x0400, 0x0400);
 #endif /* WITH_80COL */
 
+#ifdef MAGNETAR_STATIC_NETCFG
+  magnetar_netcfg_init();
+#else /* MAGNETAR_STATIC_NETCFG */
   config_read("contiki.cfg");
+#endif /* MAGNETAR_STATIC_NETCFG */
 
   SLIP_INIT();
 
   process_init();
   procinit_init();
   autostart_start(autostart_processes);
+
+#ifdef MAGNETAR_BBS
+  magnetar_bbs_after_autostart();
+#endif /* MAGNETAR_BBS */
 
   log_message("Contiki up and running ...", "");
 

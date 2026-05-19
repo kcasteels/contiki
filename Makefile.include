@@ -148,7 +148,23 @@ endif
 ifdef MODULES
   UNIQUEMODULES = $(call uniq,$(MODULES))
   MODULEDIRS = ${wildcard ${addprefix $(CONTIKI)/, $(UNIQUEMODULES)}}
+ifdef CONTIKI_BBS_MINIMAL
+  # Headless BBS: minimal process/timer/lib set (see Magnetar platform/c64).
+  MODULES_SOURCES = process.c procinit.c autostart.c etimer.c timer.c \
+                    list.c nullradio.c
+  ifeq ($(CONTIKI_WITH_IPV4),1)
+  MODULES_SOURCES += uip.c uip_arp.c tcpip.c
+  endif
+else ifdef CONTIKI_NET_MINIMAL
+  # Magnetar-style TCP server: skip AODV/DHCP/sockets under core/net/{ipv4,ip}.
+  MODULES_SOURCES = ${foreach d, $(MODULEDIRS), \
+    ${if ${filter $(d),$(CONTIKI)/core/net/ipv4 $(CONTIKI)/core/net/ip}, \
+      ${if ${filter $(d),$(CONTIKI)/core/net/ipv4},uip.c uip_arp.c, \
+      ${if ${filter $(d),$(CONTIKI)/core/net/ip},tcpip.c,}}, \
+      ${subst ${d}/,,${wildcard $(d)/*.c}}}}
+else
   MODULES_SOURCES = ${foreach d, $(MODULEDIRS), ${subst ${d}/,,${wildcard $(d)/*.c}}}
+endif
   CONTIKI_SOURCEFILES += $(MODULES_SOURCES)
   APPDS += $(MODULEDIRS)
 endif
@@ -265,8 +281,10 @@ ifndef AROPTS
   AROPTS = rcf
 endif
 
+.SECONDEXPANSION:
+
 ifndef CUSTOM_RULE_ALLOBJS_TO_TARGETLIB
-contiki-$(TARGET).a: $(CONTIKI_OBJECTFILES)
+contiki-$(TARGET).a: $$(CONTIKI_OBJECTFILES)
 	$(TRACE_AR)
 	$(Q)$(AR) $(AROPTS) $@ $^
 endif

@@ -120,6 +120,16 @@
 #define UIP_PINGADDRCONF 0
 #endif /* UIP_CONF_PINGADDRCONF */
 
+/**
+ * IPv4 ICMP (incl. echo/ping reply). Set UIP_CONF_ICMP to 0 to omit the
+ * ICMP handler and save code on listen-only servers.
+ */
+#ifdef UIP_CONF_ICMP
+#define UIP_ICMP (UIP_CONF_ICMP)
+#else /* UIP_CONF_ICMP */
+#define UIP_ICMP 1
+#endif /* UIP_CONF_ICMP */
+
 
 /**
  * Specifies if the uIP ARP module should be compiled with a fixed

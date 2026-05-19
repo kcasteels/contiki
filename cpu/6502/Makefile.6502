@@ -40,23 +40,42 @@ endif
 CONTIKI_TARGET_DIRS = . lib sys
 CONTIKI_CPU_DIRS    = . lib sys ctk net
 
+ifndef SKIP_CONTIKI_MAIN
 CONTIKI_TARGET_SOURCEFILES += contiki-main.c
-CONTIKI_CPU_SOURCEFILES    += log.c error.c unload.c config.c ctk-mouse.c \
-                              clock.c mtarch.c mtarch-asm.S lc-asm.S \
-                              uip_arch.c slip_arch.c ethernet-drv.c ethernet.c
+endif
+CONTIKI_CPU_SOURCEFILES    += log.c error.c unload.c config.c \
+                              clock.c mtarch.c mtarch-asm.S lc-asm.S
 
-ETHERNET_SOURCEFILES = cs8900a.S lan91c96.S w5100.S
+ifndef CONTIKI_BBS_MINIMAL
+CONTIKI_CPU_SOURCEFILES    += ctk-mouse.c
+endif
 
+ifeq ($(CONTIKI_WITH_IPV4),1)
+CONTIKI_CPU_SOURCEFILES    += uip_arch.c ethernet-drv.c ethernet.c
+ifndef CONTIKI_BBS_MINIMAL
+CONTIKI_CPU_SOURCEFILES    += slip_arch.c
+endif
+ETHERNET_SOURCEFILES = cs8900a.S
+endif
+
+CONTIKI_SOURCEFILES += $(CONTIKI_TARGET_SOURCEFILES) $(CONTIKI_CPU_SOURCEFILES)
+
+ifndef CONTIKI_BBS_MINIMAL
 CONTIKI_SOURCEFILES += $(CTK) ctk-conio.c petsciiconv.c cfs-posix-dir.c \
-                       $(CONTIKI_TARGET_SOURCEFILES) $(CONTIKI_CPU_SOURCEFILES) \
                        $(ETHERNET_SOURCEFILES)
-
 MODULES += core/ctk
+else
+ifeq ($(CONTIKI_WITH_IPV4),1)
+# CS8900A driver is a separate .eth module only (not in contiki-$(TARGET).a).
+endif
+endif
 
+ifeq ($(CONTIKI_WITH_IPV4),1)
 # Set target-specific variable values
 ${addprefix $(OBJECTDIR)/,${call oname, $(ETHERNET_SOURCEFILES)}}: ASFLAGS += -D DYN_DRV=0
 
-all: $(ETHERNET_SOURCEFILES:.S=.eth)
+all: cs8900a.eth
+endif
 
 AS = ca65
 CC = cl65
